@@ -18,6 +18,7 @@
 package baritone.api.command.exception;
 
 import baritone.api.command.argument.ICommandArgument;
+import baritone.api.utils.I18n;
 
 public abstract class CommandInvalidArgumentException extends CommandErrorMessageException {
 
@@ -34,10 +35,7 @@ public abstract class CommandInvalidArgumentException extends CommandErrorMessag
     }
 
     private static String formatMessage(ICommandArgument arg, String message) {
-        return String.format(
-                "Error at argument #%s: %s",
-                arg.getIndex() == -1 ? "<unknown>" : Integer.toString(arg.getIndex() + 1),
-                message
-        );
+        String index = arg.getIndex() == -1 ? "<unknown>" : Integer.toString(arg.getIndex() + 1);
+        return I18n.get("command.error.argument", index, message);
     }
 }

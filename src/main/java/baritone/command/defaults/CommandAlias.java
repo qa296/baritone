@@ -20,6 +20,7 @@ package baritone.command.defaults;
 import baritone.api.IBaritone;
 import baritone.api.command.Command;
 import baritone.api.command.argument.IArgConsumer;
+import baritone.api.utils.I18n;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +60,6 @@ public class CommandAlias extends Command {
 
     @Override
     public List<String> getLongDesc() {
-        return Collections.singletonList(String.format("This command is an alias, for: %s ...", target));
+        return Collections.singletonList(I18n.get("alias.description", target));
     }
 }

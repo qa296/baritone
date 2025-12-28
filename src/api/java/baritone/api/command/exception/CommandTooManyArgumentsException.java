@@ -17,9 +17,11 @@
 
 package baritone.api.command.exception;
 
+import baritone.api.utils.I18n;
+
 public class CommandTooManyArgumentsException extends CommandErrorMessageException {
 
     public CommandTooManyArgumentsException(int maxArgs) {
-        super(String.format("Too many arguments (expected at most %d)", maxArgs));
+        super(I18n.get("command.error.too_many_arguments_simple", maxArgs));
     }
 }

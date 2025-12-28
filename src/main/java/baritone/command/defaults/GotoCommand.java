@@ -27,6 +27,7 @@ import baritone.api.command.exception.CommandException;
 import baritone.api.pathing.goals.Goal;
 import baritone.api.utils.BetterBlockPos;
 import baritone.api.utils.BlockOptionalMeta;
+import baritone.api.utils.I18n;
 
 import java.util.Arrays;
 import java.util.List;
@@ -47,7 +48,7 @@ public class GotoCommand extends Command {
             args.requireMax(3);
             BetterBlockPos origin = ctx.playerFeet();
             Goal goal = args.getDatatypePost(RelativeGoal.INSTANCE, origin);
-            logDirect(String.format("Going to: %s", goal.toString()));
+            logDirect(I18n.get("goto.going", goal.toString()));
             baritone.getCustomGoalProcess().setGoalAndPath(goal);
             return;
         }
@@ -66,21 +67,21 @@ public class GotoCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "Go to a coordinate or block";
+        return I18n.get("goto.short");
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The goto command tells Baritone to head towards a given goal or block.",
-                "",
-                "Wherever a coordinate is expected, you can use ~ just like in regular Minecraft commands. Or, you can just use regular numbers.",
-                "",
-                "Usage:",
-                "> goto <block> - Go to a block, wherever it is in the world",
-                "> goto <y> - Go to a Y level",
-                "> goto <x> <z> - Go to an X,Z position",
-                "> goto <x> <y> <z> - Go to an X,Y,Z position"
+                I18n.get("goto.long.1"),
+                I18n.get("goto.long.2"),
+                I18n.get("goto.long.3"),
+                I18n.get("goto.long.4"),
+                I18n.get("goto.long.5"),
+                I18n.get("goto.long.6"),
+                I18n.get("goto.long.7"),
+                I18n.get("goto.long.8"),
+                I18n.get("goto.long.9")
         );
     }
 }

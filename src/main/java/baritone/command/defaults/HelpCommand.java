@@ -25,6 +25,7 @@ import baritone.api.command.exception.CommandException;
 import baritone.api.command.exception.CommandNotFoundException;
 import baritone.api.command.helpers.Paginator;
 import baritone.api.command.helpers.TabCompleteHelper;
+import baritone.api.utils.I18n;
 
 import java.awt.*;
 import java.util.Arrays;
@@ -56,7 +57,7 @@ public class HelpCommand extends Command {
                                     .filter(command -> !command.hiddenFromHelp())
                                     .collect(Collectors.toList())
                     ),
-                    () -> logDirect("All Baritone commands (clickable):"),
+                    () -> logDirect(I18n.get("help.title")),
                     command -> {
                         String names = String.join("/", command.getNames());
                         String name = command.getNames().get(0);
@@ -68,7 +69,7 @@ public class HelpCommand extends Command {
                         hoverComponent.setStyle(hoverComponent.getStyle().withColor(ChatFormatting.GRAY));
                         hoverComponent.append(namesComponent);
                         hoverComponent.append("\n" + command.getShortDesc());
-                        hoverComponent.append("\n\nClick to view full help");
+                        hoverComponent.append(I18n.get("help.hover.more"));
                         String clickCommand = FORCE_COMMAND_PREFIX + String.format("%s %s", label, command.getNames().get(0));
                         MutableComponent component = Component.literal(name);
                         component.setStyle(component.getStyle().withColor(ChatFormatting.GRAY));
@@ -90,7 +91,7 @@ public class HelpCommand extends Command {
             logDirect("");
             command.getLongDesc().forEach(this::logDirect);
             logDirect("");
-            MutableComponent returnComponent = Component.literal("Click to return to the help menu");
+            MutableComponent returnComponent = Component.literal(I18n.get("help.return"));
             returnComponent.setStyle(returnComponent.getStyle().withClickEvent(new ClickEvent(
                     ClickEvent.Action.RUN_COMMAND,
                     FORCE_COMMAND_PREFIX + label
@@ -112,17 +113,17 @@ public class HelpCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "View all commands or help on specific ones";
+        return I18n.get("help.short");
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "Using this command, you can view detailed help information on how to use certain commands of Baritone.",
-                "",
-                "Usage:",
-                "> help - Lists all commands and their short descriptions.",
-                "> help <command> - Displays help information on a specific command."
+                I18n.get("help.long.1"),
+                I18n.get("help.long.2"),
+                I18n.get("help.long.3"),
+                I18n.get("help.long.4"),
+                I18n.get("help.long.5")
         );
     }
 }
