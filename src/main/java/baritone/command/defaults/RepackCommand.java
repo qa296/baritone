@@ -30,13 +30,13 @@ import java.util.stream.Stream;
 public class RepackCommand extends Command {
 
     public RepackCommand(IBaritone baritone) {
-        super(baritone, "repack", "rescan");
+        super(baritone, "repack", "rescan", "重缓存", "重扫描");
     }
 
     @Override
     public void execute(String label, IArgConsumer args) throws CommandException {
         args.requireMax(0);
-        logDirect(String.format("Queued %d chunks for repacking", BaritoneAPI.getProvider().getWorldScanner().repack(ctx)));
+        logDirect(String.format("已将 %d 个区块加入重新缓存队列", BaritoneAPI.getProvider().getWorldScanner().repack(ctx)));
     }
 
     @Override
@@ -46,16 +46,16 @@ public class RepackCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "Re-cache chunks";
+        return "重新缓存附近区块";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "Repack chunks around you. This basically re-caches them.",
+                "repack 指令会对你附近的区块进行重新缓存。",
                 "",
-                "Usage:",
-                "> repack - Repack chunks."
+                "用法：",
+                "> repack - 重新缓存区块"
         );
     }
 }

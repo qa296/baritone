@@ -76,19 +76,19 @@ public class ExecutionControlCommands {
 
                     @Override
                     public String displayName0() {
-                        return "Pause/Resume Commands";
+                        return "暂停/继续指令";
                     }
                 }
         );
-        pauseCommand = new Command(baritone, "pause", "p", "paws") {
+        pauseCommand = new Command(baritone, "pause", "p", "paws", "暂停") {
             @Override
             public void execute(String label, IArgConsumer args) throws CommandException {
                 args.requireMax(0);
                 if (paused[0]) {
-                    throw new CommandInvalidStateException("Already paused");
+                    throw new CommandInvalidStateException("已经处于暂停状态");
                 }
                 paused[0] = true;
-                logDirect("Paused");
+                logDirect("已暂停");
             }
 
             @Override
@@ -98,31 +98,31 @@ public class ExecutionControlCommands {
 
             @Override
             public String getShortDesc() {
-                return "Pauses Baritone until you use resume";
+                return "暂停 Baritone，直到使用 resume 继续";
             }
 
             @Override
             public List<String> getLongDesc() {
                 return Arrays.asList(
-                        "The pause command tells Baritone to temporarily stop whatever it's doing.",
+                        "pause 指令会让 Baritone 暂时停止当前正在执行的操作。",
                         "",
-                        "This can be used to pause pathing, building, following, whatever. A single use of the resume command will start it right back up again!",
+                        "可用于暂停寻路、建造、跟随等。之后使用 resume 即可继续。",
                         "",
-                        "Usage:",
+                        "用法：",
                         "> pause"
                 );
             }
         };
-        resumeCommand = new Command(baritone, "resume", "r", "unpause", "unpaws") {
+        resumeCommand = new Command(baritone, "resume", "r", "unpause", "unpaws", "继续", "恢复") {
             @Override
             public void execute(String label, IArgConsumer args) throws CommandException {
                 args.requireMax(0);
                 baritone.getBuilderProcess().resume();
                 if (!paused[0]) {
-                    throw new CommandInvalidStateException("Not paused");
+                    throw new CommandInvalidStateException("当前并未处于暂停状态");
                 }
                 paused[0] = false;
-                logDirect("Resumed");
+                logDirect("已继续");
             }
 
             @Override
@@ -132,24 +132,24 @@ public class ExecutionControlCommands {
 
             @Override
             public String getShortDesc() {
-                return "Resumes Baritone after a pause";
+                return "在暂停后继续执行 Baritone";
             }
 
             @Override
             public List<String> getLongDesc() {
                 return Arrays.asList(
-                        "The resume command tells Baritone to resume whatever it was doing when you last used pause.",
+                        "resume 指令会让 Baritone 继续执行在 pause 之前正在进行的操作。",
                         "",
-                        "Usage:",
+                        "用法：",
                         "> resume"
                 );
             }
         };
-        pausedCommand = new Command(baritone, "paused") {
+        pausedCommand = new Command(baritone, "paused", "暂停状态", "是否暂停") {
             @Override
             public void execute(String label, IArgConsumer args) throws CommandException {
                 args.requireMax(0);
-                logDirect(String.format("Baritone is %spaused", paused[0] ? "" : "not "));
+                logDirect(paused[0] ? "Baritone 已暂停" : "Baritone 未暂停");
             }
 
             @Override
@@ -159,20 +159,20 @@ public class ExecutionControlCommands {
 
             @Override
             public String getShortDesc() {
-                return "Tells you if Baritone is paused";
+                return "查看 Baritone 是否处于暂停状态";
             }
 
             @Override
             public List<String> getLongDesc() {
                 return Arrays.asList(
-                        "The paused command tells you if Baritone is currently paused by use of the pause command.",
+                        "paused 指令用于查看 Baritone 是否因为 pause 指令而处于暂停状态。",
                         "",
-                        "Usage:",
+                        "用法：",
                         "> paused"
                 );
             }
         };
-        cancelCommand = new Command(baritone, "cancel", "c", "stop") {
+        cancelCommand = new Command(baritone, "cancel", "c", "stop", "取消", "停止") {
             @Override
             public void execute(String label, IArgConsumer args) throws CommandException {
                 args.requireMax(0);
@@ -180,7 +180,7 @@ public class ExecutionControlCommands {
                     paused[0] = false;
                 }
                 baritone.getPathingBehavior().cancelEverything();
-                logDirect("ok canceled");
+                logDirect("已取消");
             }
 
             @Override
@@ -190,15 +190,15 @@ public class ExecutionControlCommands {
 
             @Override
             public String getShortDesc() {
-                return "Cancel what Baritone is currently doing";
+                return "取消 Baritone 当前正在执行的操作";
             }
 
             @Override
             public List<String> getLongDesc() {
                 return Arrays.asList(
-                        "The cancel command tells Baritone to stop whatever it's currently doing.",
+                        "cancel 指令会让 Baritone 停止当前正在执行的所有操作。",
                         "",
-                        "Usage:",
+                        "用法：",
                         "> cancel"
                 );
             }

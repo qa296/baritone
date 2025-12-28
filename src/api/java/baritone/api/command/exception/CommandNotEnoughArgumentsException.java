@@ -20,6 +20,6 @@ package baritone.api.command.exception;
 public class CommandNotEnoughArgumentsException extends CommandErrorMessageException {
 
     public CommandNotEnoughArgumentsException(int minArgs) {
-        super(String.format("Not enough arguments (expected at least %d)", minArgs));
+        super(String.format("参数不足（至少应为 %d 个）", minArgs));
     }
 }

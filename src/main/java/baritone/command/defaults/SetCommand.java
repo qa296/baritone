@@ -48,15 +48,30 @@ import static baritone.api.utils.SettingsUtil.*;
 public class SetCommand extends Command {
 
     public SetCommand(IBaritone baritone) {
-        super(baritone, "set", "setting", "settings");
+        super(baritone, "set", "setting", "settings", "设置", "设定");
     }
 
     @Override
     public void execute(String label, IArgConsumer args) throws CommandException {
         String arg = args.hasAny() ? args.getString().toLowerCase(Locale.US) : "list";
+        if (arg.equals("保存")) {
+            arg = "save";
+        } else if (arg.equals("加载") || arg.equals("读取")) {
+            arg = "load";
+        } else if (arg.equals("已修改") || arg.equals("修改") || arg.equals("改动")) {
+            arg = "modified";
+        } else if (arg.equals("列表") || arg.equals("清单")) {
+            arg = "list";
+        } else if (arg.equals("全部")) {
+            arg = "all";
+        } else if (arg.equals("重置")) {
+            arg = "reset";
+        } else if (arg.equals("切换")) {
+            arg = "toggle";
+        }
         if (Arrays.asList("s", "save").contains(arg)) {
             SettingsUtil.save(Baritone.settings());
-            logDirect("Settings saved");
+            logDirect("设置已保存");
             return;
         }
         if (Arrays.asList("load", "ld").contains(arg)) {
@@ -68,7 +83,7 @@ public class SetCommand extends Command {
             SettingsUtil.modifiedSettings(Baritone.settings()).forEach(Settings.Setting::reset);
             // then load from disk
             SettingsUtil.readAndApply(Baritone.settings(), file);
-            logDirect("Settings reloaded from " + file);
+            logDirect("已从 " + file + " 重新加载设置");
             return;
         }
         boolean viewModified = Arrays.asList("m", "mod", "modified").contains(arg);
@@ -88,8 +103,8 @@ public class SetCommand extends Command {
                     new Paginator<>(toPaginate),
                     () -> logDirect(
                             !search.isEmpty()
-                                    ? String.format("All %ssettings containing the string '%s':", viewModified ? "modified " : "", search)
-                                    : String.format("All %ssettings:", viewModified ? "modified " : "")
+                                    ? String.format("所有包含字符串 '%s' 的%s设置项：", search, viewModified ? "已修改的" : "")
+                                    : String.format("所有%s设置项：", viewModified ? "已修改的" : "")
                     ),
                     setting -> {
                         MutableComponent typeComponent = Component.literal(String.format(
@@ -100,9 +115,9 @@ public class SetCommand extends Command {
                         MutableComponent hoverComponent = Component.literal("");
                         hoverComponent.setStyle(hoverComponent.getStyle().withColor(ChatFormatting.GRAY));
                         hoverComponent.append(setting.getName());
-                        hoverComponent.append(String.format("\nType: %s", settingTypeToString(setting)));
-                        hoverComponent.append(String.format("\n\nValue:\n%s", settingValueToString(setting)));
-                        hoverComponent.append(String.format("\n\nDefault Value:\n%s", settingDefaultToString(setting)));
+                        hoverComponent.append(String.format("\n类型：%s", settingTypeToString(setting)));
+                        hoverComponent.append(String.format("\n\n当前值：\n%s", settingValueToString(setting)));
+                        hoverComponent.append(String.format("\n\n默认值：\n%s", settingDefaultToString(setting)));
                         String commandSuggestion = Baritone.settings().prefix.value + String.format("set %s ", setting.getName());
                         MutableComponent component = Component.literal(setting.getName());
                         component.setStyle(component.getStyle().withColor(ChatFormatting.GRAY));
@@ -122,12 +137,12 @@ public class SetCommand extends Command {
         boolean doingSomething = resetting || toggling;
         if (resetting) {
             if (!args.hasAny()) {
-                logDirect("Please specify 'all' as an argument to reset to confirm you'd really like to do this");
-                logDirect("ALL settings will be reset. Use the 'set modified' or 'modified' commands to see what will be reset.");
-                logDirect("Specify a setting name instead of 'all' to only reset one setting");
-            } else if (args.peekString().equalsIgnoreCase("all")) {
+                logDirect("请在 reset 后添加参数 'all'（或 '全部'）以确认你真的要执行重置");
+                logDirect("将会重置所有设置项。你可以先使用 'set modified'（或 'modified'）查看将被重置的设置。 ");
+                logDirect("如果只想重置某一个设置项，请把 'all' 换成对应的设置名");
+            } else if (args.peekString().equalsIgnoreCase("all") || args.peekString().equals("全部")) {
                 SettingsUtil.modifiedSettings(Baritone.settings()).forEach(Settings.Setting::reset);
-                logDirect("All settings have been reset to their default values");
+                logDirect("所有设置项已重置为默认值");
                 SettingsUtil.save(Baritone.settings());
                 return;
             }
@@ -141,16 +156,16 @@ public class SetCommand extends Command {
                 .findFirst()
                 .orElse(null);
         if (setting == null) {
-            throw new CommandInvalidTypeException(args.consumed(), "a valid setting");
+            throw new CommandInvalidTypeException(args.consumed(), "有效的设置项");
         }
         if (setting.isJavaOnly()) {
             // ideally it would act as if the setting didn't exist
             // but users will see it in Settings.java or its javadoc
             // so at some point we have to tell them or they will see it as a bug
-            throw new CommandInvalidStateException(String.format("Setting %s can only be used via the api.", setting.getName()));
+            throw new CommandInvalidStateException(String.format("设置项 %s 只能通过 API 使用。", setting.getName()));
         }
         if (!doingSomething && !args.hasAny()) {
-            logDirect(String.format("Value of setting %s:", setting.getName()));
+            logDirect(String.format("设置项 %s 的当前值：", setting.getName()));
             logDirect(settingValueToString(setting));
         } else {
             String oldValue = settingValueToString(setting);
@@ -158,13 +173,13 @@ public class SetCommand extends Command {
                 setting.reset();
             } else if (toggling) {
                 if (setting.getValueClass() != Boolean.class) {
-                    throw new CommandInvalidTypeException(args.consumed(), "a toggleable setting", "some other setting");
+                    throw new CommandInvalidTypeException(args.consumed(), "可切换的设置项", "其它设置项");
                 }
                 //noinspection unchecked
                 Settings.Setting<Boolean> asBoolSetting = (Settings.Setting<Boolean>) setting;
                 asBoolSetting.value ^= true;
                 logDirect(String.format(
-                        "Toggled setting %s to %s",
+                        "已将设置项 %s 切换为 %s",
                         setting.getName(),
                         Boolean.toString((Boolean) setting.value)
                 ));
@@ -174,23 +189,23 @@ public class SetCommand extends Command {
                     SettingsUtil.parseAndApply(Baritone.settings(), arg, newValue);
                 } catch (Throwable t) {
                     t.printStackTrace();
-                    throw new CommandInvalidTypeException(args.consumed(), "a valid value", t);
+                    throw new CommandInvalidTypeException(args.consumed(), "有效的值", t);
                 }
             }
             if (!toggling) {
                 logDirect(String.format(
-                        "Successfully %s %s to %s",
-                        resetting ? "reset" : "set",
+                        "已成功%s %s 为 %s",
+                        resetting ? "重置" : "设置",
                         setting.getName(),
                         settingValueToString(setting)
                 ));
             }
-            MutableComponent oldValueComponent = Component.literal(String.format("Old value: %s", oldValue));
+            MutableComponent oldValueComponent = Component.literal(String.format("旧值：%s", oldValue));
             oldValueComponent.setStyle(oldValueComponent.getStyle()
                     .withColor(ChatFormatting.GRAY)
                     .withHoverEvent(new HoverEvent(
                             HoverEvent.Action.SHOW_TEXT,
-                            Component.literal("Click to set the setting back to this value")
+                            Component.literal("点击将该设置项恢复为此值")
                     ))
                     .withClickEvent(new ClickEvent(
                             ClickEvent.Action.RUN_COMMAND,
@@ -199,9 +214,9 @@ public class SetCommand extends Command {
             logDirect(oldValueComponent);
             if ((setting.getName().equals("chatControl") && !(Boolean) setting.value && !Baritone.settings().chatControlAnyway.value) ||
                     setting.getName().equals("chatControlAnyway") && !(Boolean) setting.value && !Baritone.settings().chatControl.value) {
-                logDirect("Warning: Chat commands will no longer work. If you want to revert this change, use prefix control (if enabled) or click the old value listed above.", ChatFormatting.RED);
+                logDirect("警告：聊天指令将不再可用。如果想撤销该更改，请使用前缀指令（如果已启用）或点击上方显示的旧值。", ChatFormatting.RED);
             } else if (setting.getName().equals("prefixControl") && !(Boolean) setting.value) {
-                logDirect("Warning: Prefixed commands will no longer work. If you want to revert this change, use chat control (if enabled) or click the old value listed above.", ChatFormatting.RED);
+                logDirect("警告：带前缀的指令将不再可用。如果想撤销该更改，请使用聊天指令（如果已启用）或点击上方显示的旧值。", ChatFormatting.RED);
             }
         }
         SettingsUtil.save(Baritone.settings());
@@ -215,7 +230,7 @@ public class SetCommand extends Command {
                 if (arg.equalsIgnoreCase("reset")) {
                     return new TabCompleteHelper()
                             .addModifiedSettings()
-                            .prepend("all")
+                            .prepend("all", "全部")
                             .filterPrefix(args.getString())
                             .stream();
                 } else if (arg.equalsIgnoreCase("toggle")) {
@@ -245,7 +260,7 @@ public class SetCommand extends Command {
                 return new TabCompleteHelper()
                         .addSettings()
                         .sortAlphabetically()
-                        .prepend("list", "modified", "reset", "toggle", "save", "load")
+                        .prepend("list", "modified", "reset", "toggle", "save", "load", "列表", "已修改", "重置", "切换", "保存", "加载")
                         .filterPrefix(arg)
                         .stream();
             }
@@ -255,26 +270,26 @@ public class SetCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "View or change settings";
+        return "查看或修改设置项";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "Using the set command, you can manage all of Baritone's settings. Almost every aspect is controlled by these settings - go wild!",
+                "使用 set 指令可以管理 Baritone 的所有设置项。Baritone 的几乎所有行为都由这些设置控制。",
                 "",
-                "Usage:",
-                "> set - Same as `set list`",
-                "> set list [page] - View all settings",
-                "> set modified [page] - View modified settings",
-                "> set <setting> - View the current value of a setting",
-                "> set <setting> <value> - Set the value of a setting",
-                "> set reset all - Reset ALL SETTINGS to their defaults",
-                "> set reset <setting> - Reset a setting to its default",
-                "> set toggle <setting> - Toggle a boolean setting",
-                "> set save - Save all settings (this is automatic tho)",
-                "> set load - Load settings from settings.txt",
-                "> set load [filename] - Load settings from another file in your minecraft/baritone"
+                "用法：",
+                "> set - 等同于 `set list`",
+                "> set list [page] - 查看所有设置项",
+                "> set modified [page] - 查看已修改的设置项",
+                "> set <setting> - 查看某个设置项的当前值",
+                "> set <setting> <value> - 修改某个设置项的值",
+                "> set reset all - 将所有设置项重置为默认值",
+                "> set reset <setting> - 将某个设置项重置为默认值",
+                "> set toggle <setting> - 切换一个布尔类型设置项",
+                "> set save - 保存所有设置项（通常会自动保存）",
+                "> set load - 从 settings.txt 加载设置",
+                "> set load [filename] - 从 minecraft/baritone 目录下的其它文件加载设置"
         );
     }
 }

@@ -59,6 +59,6 @@ public class CommandAlias extends Command {
 
     @Override
     public List<String> getLongDesc() {
-        return Collections.singletonList(String.format("This command is an alias, for: %s ...", target));
+        return Collections.singletonList(String.format("该指令为别名，对应：%s ...", target));
     }
 }

@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 public class ProcCommand extends Command {
 
     public ProcCommand(IBaritone baritone) {
-        super(baritone, "proc");
+        super(baritone, "proc", "进程");
     }
 
     @Override
@@ -42,14 +42,14 @@ public class ProcCommand extends Command {
         IPathingControlManager pathingControlManager = baritone.getPathingControlManager();
         IBaritoneProcess process = pathingControlManager.mostRecentInControl().orElse(null);
         if (process == null) {
-            throw new CommandInvalidStateException("No process in control");
+            throw new CommandInvalidStateException("当前没有任何进程在控制寻路");
         }
         logDirect(String.format(
-                "Class: %s\n" +
-                        "Priority: %f\n" +
-                        "Temporary: %b\n" +
-                        "Display name: %s\n" +
-                        "Last command: %s",
+                "类：%s\n" +
+                        "优先级：%f\n" +
+                        "临时：%b\n" +
+                        "显示名称：%s\n" +
+                        "最后执行的指令：%s",
                 process.getClass().getTypeName(),
                 process.priority(),
                 process.isTemporary(),
@@ -57,7 +57,7 @@ public class ProcCommand extends Command {
                 pathingControlManager
                         .mostRecentCommand()
                         .map(PathingCommand::toString)
-                        .orElse("None")
+                        .orElse("无")
         ));
     }
 
@@ -68,18 +68,18 @@ public class ProcCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "View process state information";
+        return "查看当前控制进程的信息";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The proc command provides miscellaneous information about the process currently controlling Baritone.",
+                "proc 指令会输出当前正在控制 Baritone 的进程的一些信息。",
                 "",
-                "You are not expected to understand this if you aren't familiar with how Baritone works.",
+                "如果你不熟悉 Baritone 的内部工作方式，这些信息可能不太容易理解。",
                 "",
-                "Usage:",
-                "> proc - View process information, if present"
+                "用法：",
+                "> proc - 查看进程信息（如果可用）"
         );
     }
 }

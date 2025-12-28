@@ -35,8 +35,8 @@ public abstract class CommandInvalidArgumentException extends CommandErrorMessag
 
     private static String formatMessage(ICommandArgument arg, String message) {
         return String.format(
-                "Error at argument #%s: %s",
-                arg.getIndex() == -1 ? "<unknown>" : Integer.toString(arg.getIndex() + 1),
+                "第 %s 个参数有误：%s",
+                arg.getIndex() == -1 ? "<未知>" : Integer.toString(arg.getIndex() + 1),
                 message
         );
     }
