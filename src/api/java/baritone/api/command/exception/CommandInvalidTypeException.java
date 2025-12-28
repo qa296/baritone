@@ -18,22 +18,23 @@
 package baritone.api.command.exception;
 
 import baritone.api.command.argument.ICommandArgument;
+import baritone.api.utils.I18n;
 
 public class CommandInvalidTypeException extends CommandInvalidArgumentException {
 
     public CommandInvalidTypeException(ICommandArgument arg, String expected) {
-        super(arg, String.format("Expected %s", expected));
+        super(arg, I18n.get("command.error.expected", expected));
     }
 
     public CommandInvalidTypeException(ICommandArgument arg, String expected, Throwable cause) {
-        super(arg, String.format("Expected %s", expected), cause);
+        super(arg, I18n.get("command.error.expected", expected), cause);
     }
 
     public CommandInvalidTypeException(ICommandArgument arg, String expected, String got) {
-        super(arg, String.format("Expected %s, but got %s instead", expected, got));
+        super(arg, I18n.get("command.error.expected_got", expected, got));
     }
 
     public CommandInvalidTypeException(ICommandArgument arg, String expected, String got, Throwable cause) {
-        super(arg, String.format("Expected %s, but got %s instead", expected, got), cause);
+        super(arg, I18n.get("command.error.expected_got", expected, got), cause);
     }
 }

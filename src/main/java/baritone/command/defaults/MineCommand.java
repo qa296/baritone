@@ -24,6 +24,7 @@ import baritone.api.command.argument.IArgConsumer;
 import baritone.api.command.datatypes.ForBlockOptionalMeta;
 import baritone.api.command.exception.CommandException;
 import baritone.api.utils.BlockOptionalMeta;
+import baritone.api.utils.I18n;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +46,7 @@ public class MineCommand extends Command {
             boms.add(args.getDatatypeFor(ForBlockOptionalMeta.INSTANCE));
         }
         BaritoneAPI.getProvider().getWorldScanner().repack(ctx);
-        logDirect(String.format("Mining %s", boms.toString()));
+        logDirect(I18n.get("mine.mining", boms.toString()));
         baritone.getMineProcess().mine(quantity, boms.toArray(new BlockOptionalMeta[0]));
     }
 
@@ -60,20 +61,20 @@ public class MineCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "Mine some blocks";
+        return I18n.get("mine.short");
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The mine command allows you to tell Baritone to search for and mine individual blocks.",
-                "",
-                "The specified blocks can be ores, or any other block.",
-                "",
-                "Also see the legitMine settings (see #set l legitMine).",
-                "",
-                "Usage:",
-                "> mine diamond_ore - Mines all diamonds it can find."
+                I18n.get("mine.long.1"),
+                I18n.get("mine.long.2"),
+                I18n.get("mine.long.3"),
+                I18n.get("mine.long.4"),
+                I18n.get("mine.long.5"),
+                I18n.get("mine.long.6"),
+                I18n.get("mine.long.7"),
+                I18n.get("mine.long.8")
         );
     }
 }

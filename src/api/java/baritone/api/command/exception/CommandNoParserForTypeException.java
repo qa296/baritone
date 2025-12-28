@@ -17,9 +17,11 @@
 
 package baritone.api.command.exception;
 
+import baritone.api.utils.I18n;
+
 public class CommandNoParserForTypeException extends CommandUnhandledException {
 
     public CommandNoParserForTypeException(Class<?> klass) {
-        super(String.format("Could not find a handler for type %s", klass.getSimpleName()));
+        super(I18n.get("command.error.no_parser", klass.getSimpleName()));
     }
 }

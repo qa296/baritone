@@ -17,9 +17,11 @@
 
 package baritone.api.command.exception;
 
+import baritone.api.utils.I18n;
+
 public class CommandNotEnoughArgumentsException extends CommandErrorMessageException {
 
     public CommandNotEnoughArgumentsException(int minArgs) {
-        super(String.format("Not enough arguments (expected at least %d)", minArgs));
+        super(I18n.get("command.error.not_enough_arguments_simple", minArgs));
     }
 }
