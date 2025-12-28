@@ -35,7 +35,7 @@ import java.util.stream.Stream;
 public class GotoCommand extends Command {
 
     protected GotoCommand(IBaritone baritone) {
-        super(baritone, "goto");
+        super(baritone, "goto", "前往", "去");
     }
 
     @Override
@@ -47,7 +47,7 @@ public class GotoCommand extends Command {
             args.requireMax(3);
             BetterBlockPos origin = ctx.playerFeet();
             Goal goal = args.getDatatypePost(RelativeGoal.INSTANCE, origin);
-            logDirect(String.format("Going to: %s", goal.toString()));
+            logDirect(String.format("正在前往：%s", goal.toString()));
             baritone.getCustomGoalProcess().setGoalAndPath(goal);
             return;
         }
@@ -66,21 +66,21 @@ public class GotoCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "Go to a coordinate or block";
+        return "前往指定坐标或方块";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The goto command tells Baritone to head towards a given goal or block.",
+                "goto 指令会让 Baritone 前往指定的目标坐标或某种方块。",
                 "",
-                "Wherever a coordinate is expected, you can use ~ just like in regular Minecraft commands. Or, you can just use regular numbers.",
+                "当需要输入坐标时，你可以像原版指令一样使用 ~（相对坐标），也可以直接输入数字。",
                 "",
-                "Usage:",
-                "> goto <block> - Go to a block, wherever it is in the world",
-                "> goto <y> - Go to a Y level",
-                "> goto <x> <z> - Go to an X,Z position",
-                "> goto <x> <y> <z> - Go to an X,Y,Z position"
+                "用法：",
+                "> goto <block> - 前往世界中的某种方块",
+                "> goto <y> - 前往指定的 Y 高度",
+                "> goto <x> <z> - 前往指定的 X,Z 坐标",
+                "> goto <x> <y> <z> - 前往指定的 X,Y,Z 坐标"
         );
     }
 }

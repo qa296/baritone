@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 public class ETACommand extends Command {
 
     public ETACommand(IBaritone baritone) {
-        super(baritone, "eta");
+        super(baritone, "eta", "预计时间", "剩余时间");
     }
 
     @Override
@@ -42,7 +42,7 @@ public class ETACommand extends Command {
         IPathingControlManager pathingControlManager = baritone.getPathingControlManager();
         IBaritoneProcess process = pathingControlManager.mostRecentInControl().orElse(null);
         if (process == null) {
-            throw new CommandInvalidStateException("No process in control");
+            throw new CommandInvalidStateException("当前没有任何进程在控制寻路");
         }
         IPathingBehavior pathingBehavior = baritone.getPathingBehavior();
 
@@ -50,9 +50,9 @@ public class ETACommand extends Command {
         double ticksRemainingInGoal = pathingBehavior.estimatedTicksToGoal().orElse(Double.NaN);
 
         logDirect(String.format(
-                "Next segment: %.1fs (%.0f ticks)\n" +
-                        "Goal: %.1fs (%.0f ticks)",
-                ticksRemainingInSegment / 20, // we just assume tps is 20, it isn't worth the effort that is needed to calculate it exactly
+                "下一段：%.1f 秒（%.0f tick）\n" +
+                        "目标：%.1f 秒（%.0f tick）",
+                ticksRemainingInSegment / 20, // 这里假设 TPS 为 20
                 ticksRemainingInSegment,
                 ticksRemainingInGoal / 20,
                 ticksRemainingInGoal
@@ -66,19 +66,18 @@ public class ETACommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "View the current ETA";
+        return "查看当前预计到达时间（ETA）";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The ETA command provides information about the estimated time until the next segment.",
-                "and the goal",
+                "ETA 指令会输出到下一段路径以及最终目标的大致剩余时间。",
                 "",
-                "Be aware that the ETA to your goal is really unprecise",
+                "注意：到达目标的 ETA 只是估算，可能并不精确。",
                 "",
-                "Usage:",
-                "> eta - View ETA, if present"
+                "用法：",
+                "> eta - 查看 ETA（如果可用）"
         );
     }
 }

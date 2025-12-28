@@ -237,8 +237,8 @@ public interface Helper {
     }
 
     default void logUnhandledException(final Throwable exception) {
-        HELPER.logDirect("An unhandled exception occurred. " +
-                        "The error is in your game's log, please report this at https://github.com/cabaletta/baritone/issues",
+        HELPER.logDirect("发生了未处理的异常。" +
+                        "错误信息已输出到游戏日志中，请到 https://github.com/cabaletta/baritone/issues 反馈该问题。",
                 ChatFormatting.RED);
         exception.printStackTrace();
     }

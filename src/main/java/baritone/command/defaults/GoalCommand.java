@@ -35,26 +35,26 @@ import java.util.stream.Stream;
 public class GoalCommand extends Command {
 
     public GoalCommand(IBaritone baritone) {
-        super(baritone, "goal");
+        super(baritone, "goal", "目标");
     }
 
     @Override
     public void execute(String label, IArgConsumer args) throws CommandException {
         ICustomGoalProcess goalProcess = baritone.getCustomGoalProcess();
-        if (args.hasAny() && Arrays.asList("reset", "clear", "none").contains(args.peekString())) {
+        if (args.hasAny() && Arrays.asList("reset", "clear", "none", "重置", "清除", "无").contains(args.peekString())) {
             args.requireMax(1);
             if (goalProcess.getGoal() != null) {
                 goalProcess.setGoal(null);
-                logDirect("Cleared goal");
+                logDirect("已清除目标");
             } else {
-                logDirect("There was no goal to clear");
+                logDirect("当前没有需要清除的目标");
             }
         } else {
             args.requireMax(3);
             BetterBlockPos origin = ctx.playerFeet();
             Goal goal = args.getDatatypePost(RelativeGoal.INSTANCE, origin);
             goalProcess.setGoal(goal);
-            logDirect(String.format("Goal: %s", goal.toString()));
+            logDirect(String.format("目标：%s", goal.toString()));
         }
     }
 
@@ -62,7 +62,7 @@ public class GoalCommand extends Command {
     public Stream<String> tabComplete(String label, IArgConsumer args) throws CommandException {
         TabCompleteHelper helper = new TabCompleteHelper();
         if (args.hasExactlyOne()) {
-            helper.append("reset", "clear", "none", "~");
+            helper.append("reset", "clear", "none", "重置", "清除", "无", "~");
         } else {
             if (args.hasAtMost(3)) {
                 while (args.has(2)) {
@@ -81,22 +81,22 @@ public class GoalCommand extends Command {
 
     @Override
     public String getShortDesc() {
-        return "Set or clear the goal";
+        return "设置或清除目标";
     }
 
     @Override
     public List<String> getLongDesc() {
         return Arrays.asList(
-                "The goal command allows you to set or clear Baritone's goal.",
+                "goal 指令用于设置或清除 Baritone 的目标。",
                 "",
-                "Wherever a coordinate is expected, you can use ~ just like in regular Minecraft commands. Or, you can just use regular numbers.",
+                "当需要输入坐标时，你可以像原版指令一样使用 ~（相对坐标），也可以直接输入数字。",
                 "",
-                "Usage:",
-                "> goal - Set the goal to your current position",
-                "> goal <reset/clear/none> - Erase the goal",
-                "> goal <y> - Set the goal to a Y level",
-                "> goal <x> <z> - Set the goal to an X,Z position",
-                "> goal <x> <y> <z> - Set the goal to an X,Y,Z position"
+                "用法：",
+                "> goal - 将目标设置为你当前所在位置",
+                "> goal <reset/clear/none> - 清除目标",
+                "> goal <y> - 将目标设置为某个 Y 高度",
+                "> goal <x> <z> - 将目标设置为某个 X,Z 坐标",
+                "> goal <x> <y> <z> - 将目标设置为某个 X,Y,Z 坐标"
         );
     }
 }
